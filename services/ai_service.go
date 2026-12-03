@@ -2,11 +2,14 @@ package services
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"os"
 	"project1/models"
@@ -62,6 +65,15 @@ func getAPIKey() string {
 }
 
 func ExtractPOFromDocument(fileBytes []byte, mimeType string) (*models.POExtractionResponse, error) {
+	hash := sha256.Sum256(fileBytes)
+	cacheKey := "po_ai:" + hex.EncodeToString(hash[:])
+	if cached, ok := AppCache.Get(cacheKey); ok {
+		if res, valid := cached.(*models.POExtractionResponse); valid {
+			log.Printf("[CACHE HIT] Mengambil hasil ekstrak PO dari cache (%s)\n", cacheKey[:20])
+			return res, nil
+		}
+	}
+
 	apiKey := getAPIKey()
 	if apiKey == "" {
 		return nil, errors.New("OPENROUTER_API_KEY belum disetel di file .env")
@@ -161,5 +173,6 @@ PENTING: Hanya balas dengan JSON murni tanpa tanda kutip markdown (jangan gunaka
 		extracted.TotalVAT = extracted.GrandTotal - extracted.SubTotal
 	}
 
+	AppCache.Set(cacheKey, &extracted, 24*time.Hour)
 	return &extracted, nil
 }

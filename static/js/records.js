@@ -93,7 +93,7 @@ function renderTable(records) {
   tbody.innerHTML = '';
 
   if (records.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="10" class="text-center p-6 text-slate-400">Tidak ada transaksi ditemukan.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" class="text-center p-6 text-slate-400">Tidak ada transaksi ditemukan.</td></tr>`;
     return;
   }
 
@@ -103,75 +103,112 @@ function renderTable(records) {
       ? `<span class="badge bg-emerald-100 text-emerald-700">SUDAH PO</span>`
       : `<span class="badge bg-amber-100 text-amber-700">BELUM PO</span>`;
 
-    // Ambil HANYA 1 nama pertama (potong berdasarkan koma, 'dan', atau '/')
-    let picDisplay = '-';
-    if (r.client_pic) {
-      // Ambil bagian sebelum koma atau kata 'dan' atau '/'
-      let first = r.client_pic.split(/,|\/|\bdan\b/i)[0].trim();
-      picDisplay = first || r.client_pic;
-    }
-
     const tr = document.createElement('tr');
     tr.className = "hover:bg-slate-50/80 transition-colors divide-x divide-slate-200/70";
     tr.innerHTML = `
-      <td class="py-4 px-3 text-slate-500 whitespace-nowrap text-xs text-center align-middle">${r.offer_date ? r.offer_date.split('T')[0] : '-'}</td>
-      <td class="py-4 px-3 whitespace-nowrap text-xs font-semibold text-blue-700 text-center align-middle">${r.offer_number || '-'}</td>
-      <td class="py-4 px-4 min-w-[220px] text-center align-middle">
+      <td class="py-3 px-3 text-slate-500 whitespace-nowrap text-xs text-center align-middle">${r.offer_date ? r.offer_date.split('T')[0] : '-'}</td>
+      <td class="py-3 px-3 whitespace-nowrap text-xs font-semibold text-blue-700 text-center align-middle">${r.offer_number || '-'}</td>
+      <td class="py-3 px-4 min-w-[220px] text-center align-middle">
         <div class="font-semibold text-slate-800 text-xs">${r.offer_item_name}</div>
         <div class="text-[10px] text-slate-400 line-clamp-1">${r.materials || '-'}</div>
       </td>
-      <td class="py-4 px-3 whitespace-nowrap text-center align-middle">
-        <span class="font-bold uppercase text-slate-700 text-xs block">${r.client_company}</span>
-        <span class="text-slate-400 text-[11px] block truncate max-w-[90px] mx-auto" title="${r.client_pic || '-'}">${picDisplay}</span>
-      </td>
-      <td class="py-4 px-3 whitespace-nowrap text-xs font-medium text-slate-700 text-center align-middle">${r.offer_qty} ${r.offer_unit}</td>
-      <td class="py-4 px-3 whitespace-nowrap text-xs font-semibold text-slate-800 text-center align-middle">Rp ${Number(r.offer_total || (r.offer_price * r.offer_qty)).toLocaleString('id-ID')}</td>
-      <td class="py-4 px-3 whitespace-nowrap text-center align-middle">${poBadge}</td>
-      <td class="py-4 px-3 whitespace-nowrap text-xs font-semibold text-slate-800 text-center align-middle">${r.po_number || '-'}</td>
-      <td class="py-4 px-3 whitespace-nowrap text-center align-middle">
-        <div class="flex flex-col gap-1.5 min-w-[130px] max-w-[160px] mx-auto text-left">
-          <button onclick="openDetailModal(${r.id})"
-            class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-medium transition shadow-sm">
-            <i class="fa-regular fa-eye text-slate-500 w-3.5 text-center"></i>
-            <span>Lihat Detail</span>
-          </button>
-          
-          ${!isDeal ? `
-            <button onclick="openAttachModal(${r.id})"
-              class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-medium transition shadow-sm">
-              <i class="fa-solid fa-file-circle-plus w-3.5 text-center"></i>
-              <span>Pasang PO</span>
-            </button>
-          ` : `
-            <button onclick="openAttachModal(${r.id})"
-              class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-medium transition shadow-sm">
-              <i class="fa-solid fa-file-pen text-emerald-600 w-3.5 text-center"></i>
-              <span>Edit PO</span>
-            </button>
-            <button onclick="deletePOOnly(${r.id})"
-              class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-medium transition shadow-sm">
-              <i class="fa-solid fa-file-circle-xmark text-amber-600 w-3.5 text-center"></i>
-              <span>Hapus PO</span>
-            </button>
-          `}
-
-          <button onclick="openEditOfferModal(${r.id})"
-            class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-medium transition shadow-sm">
-            <i class="fa-solid fa-pen text-blue-500 w-3.5 text-center"></i>
-            <span>Edit Penawaran</span>
-          </button>
-          
-          <button onclick="deleteRecordFull(${r.id})"
-            class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-red-200 bg-white hover:bg-red-50 text-red-600 text-[11px] font-medium transition shadow-sm">
-            <i class="fa-solid fa-trash text-red-500 w-3.5 text-center"></i>
-            <span>Hapus Data</span>
-          </button>
-        </div>
+      <td class="py-3 px-3 whitespace-nowrap text-xs font-medium text-slate-700 text-center align-middle">${r.offer_qty} ${r.offer_unit}</td>
+      <td class="py-3 px-3 whitespace-nowrap text-xs font-semibold text-slate-800 text-center align-middle">Rp ${Number(r.offer_total || (r.offer_price * r.offer_qty)).toLocaleString('id-ID')}</td>
+      <td class="py-3 px-3 whitespace-nowrap text-center align-middle">${poBadge}</td>
+      <td class="py-3 px-3 whitespace-nowrap text-xs font-semibold text-slate-800 text-center align-middle">${r.po_number || '-'}</td>
+      <td class="py-3 px-3 whitespace-nowrap text-center align-middle">
+        <button type="button" onclick="toggleRowActionMenu(event, ${r.id})"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-semibold shadow-sm transition">
+          <i class="fa-solid fa-ellipsis-vertical text-slate-500"></i>
+          <span>Aksi</span>
+        </button>
       </td>
     `;
     tbody.appendChild(tr);
   });
 }
+
+function closeRowActionMenu() {
+  const existing = document.getElementById('rowActionMenu');
+  if (existing) existing.remove();
+}
+
+function toggleRowActionMenu(event, id) {
+  event.stopPropagation();
+  const existing = document.getElementById('rowActionMenu');
+  if (existing && Number(existing.dataset.recordId) === id) {
+    existing.remove();
+    return;
+  }
+  closeRowActionMenu();
+
+  const r = allRecords.find(item => item.id === id);
+  if (!r) return;
+  const isDeal = r.po_status === 'sudah';
+
+  const menu = document.createElement('div');
+  menu.id = 'rowActionMenu';
+  menu.dataset.recordId = id;
+  menu.className = 'fixed z-50 w-44 bg-white rounded-xl shadow-xl border border-slate-200/90 py-1.5 text-left text-xs';
+  menu.innerHTML = `
+    <button type="button" onclick="closeRowActionMenu(); openDetailModal(${r.id})"
+      class="w-full flex items-center gap-2.5 px-3.5 py-2 hover:bg-slate-50 text-slate-700 font-medium transition">
+      <i class="fa-regular fa-eye text-slate-500 w-3.5 text-center"></i>
+      <span>Lihat Detail</span>
+    </button>
+    ${!isDeal ? `
+      <button type="button" onclick="closeRowActionMenu(); openAttachModal(${r.id})"
+        class="w-full flex items-center gap-2.5 px-3.5 py-2 hover:bg-blue-50 text-blue-700 font-semibold transition">
+        <i class="fa-solid fa-file-circle-plus text-blue-600 w-3.5 text-center"></i>
+        <span>Pasang PO</span>
+      </button>
+    ` : `
+      <button type="button" onclick="closeRowActionMenu(); openAttachModal(${r.id})"
+        class="w-full flex items-center gap-2.5 px-3.5 py-2 hover:bg-emerald-50 text-emerald-700 font-semibold transition">
+        <i class="fa-solid fa-file-pen text-emerald-600 w-3.5 text-center"></i>
+        <span>Edit PO</span>
+      </button>
+      <button type="button" onclick="closeRowActionMenu(); deletePOOnly(${r.id})"
+        class="w-full flex items-center gap-2.5 px-3.5 py-2 hover:bg-amber-50 text-amber-700 font-medium transition">
+        <i class="fa-solid fa-file-circle-xmark text-amber-600 w-3.5 text-center"></i>
+        <span>Hapus PO</span>
+      </button>
+    `}
+    <button type="button" onclick="closeRowActionMenu(); openEditOfferModal(${r.id})"
+      class="w-full flex items-center gap-2.5 px-3.5 py-2 hover:bg-slate-50 text-slate-700 font-medium transition">
+      <i class="fa-solid fa-pen text-blue-500 w-3.5 text-center"></i>
+      <span>Edit Penawaran</span>
+    </button>
+    <div class="my-1 border-t border-slate-100"></div>
+    <button type="button" onclick="closeRowActionMenu(); deleteRecordFull(${r.id})"
+      class="w-full flex items-center gap-2.5 px-3.5 py-2 hover:bg-red-50 text-red-600 font-medium transition">
+      <i class="fa-solid fa-trash text-red-500 w-3.5 text-center"></i>
+      <span>Hapus Data</span>
+    </button>
+  `;
+
+  document.body.appendChild(menu);
+
+  const rect = event.currentTarget.getBoundingClientRect();
+  const menuRect = menu.getBoundingClientRect();
+  let left = rect.right - menuRect.width;
+  if (left < 8) left = 8;
+
+  let top = rect.bottom + 6;
+  if (top + menuRect.height > window.innerHeight - 8) {
+    top = rect.top - menuRect.height - 6;
+  }
+
+  menu.style.left = `${left}px`;
+  menu.style.top = `${top}px`;
+}
+
+document.addEventListener('click', (e) => {
+  const menu = document.getElementById('rowActionMenu');
+  if (menu && !menu.contains(e.target)) {
+    closeRowActionMenu();
+  }
+});
 
 function renderTableWithPagination() {
   const total = filteredRecords.length;
